@@ -56,7 +56,7 @@
   border:1px dashed rgba(232,210,163,.42);opacity:0;transition:opacity .3s;
 }
 .hot-zone:hover::before,.hot-zone.on::before{opacity:1}
-.hot-zone.on::before{border-style:solid;border-color:rgba(232,210,163,.72)}
+.hot-zone.on::before{border-style:solid;border-color:rgba(232,210,163,.72);box-shadow:0 0 0 3px rgba(232,210,163,.18)}
 .zone-label{
   position:absolute;left:50%;top:-19px;transform:translateX(-50%);
   font-family:var(--sans);font-size:10px;letter-spacing:.14em;
@@ -70,7 +70,7 @@
 .bell-ripple{
   position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;
   border:1px solid rgba(232,210,163,.55);transform:translate(-50%,-50%);
-  animation:ripple 1.2s ease-out forwards;pointer-events:none;
+  animation:ripple .9s ease-out forwards;pointer-events:none;
 }
 @keyframes ripple{to{width:340px;height:340px;opacity:0}}
 
@@ -140,7 +140,7 @@ body:has(.g-ink) .scene-bg::after{
 .cold.warn .cfill{background:linear-gradient(90deg,#8a5240,#dd8a6c);animation:cold-blink 1s steps(2) infinite}
 @keyframes cold-blink{50%{opacity:.5}}
 .ink-track{
-  position:relative;height:clamp(13px,1.8vh,20px);border-radius:999px;
+  position:relative;height:clamp(15px,1.8vh,20px);border-radius:999px;
   background:rgba(232,210,163,.1);border:1px solid rgba(232,210,163,.26);
   box-shadow:inset 0 1px 4px rgba(0,0,0,.5),0 0 30px rgba(197,166,109,.1);
 }
@@ -154,7 +154,7 @@ body:has(.g-ink) .scene-bg::after{
   transform:translate(-50%,-50%);
   background:radial-gradient(circle at 38% 32%,#f6ecd0,#c9ab74 62%,#8a7346);
   box-shadow:0 0 0 3px rgba(197,166,109,.2),0 3px 14px rgba(0,0,0,.7);
-  transition:left .1s linear;
+  transition:left .08s linear;
 }
 /* 提示垫深色底，与上方进度条拉开距离，别让字和砚台圆圈混在一起 */
 .g-ink .mini-hint{
@@ -244,14 +244,16 @@ body:has(.g-borrow) .scene-bg::after{
 .bv-coins{display:flex;gap:clamp(8px,1.5vw,15px);flex-wrap:wrap}
 .bv-coins:empty{display:none}
 .coin{
-  width:clamp(32px,4.6vh,56px);height:clamp(32px,4.6vh,56px);border-radius:50%;
+  width:clamp(40px,4.6vh,56px);height:clamp(40px,4.6vh,56px);border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#c3a56b,#7d6435);
   border:2px solid rgba(0,0,0,.28);position:relative;cursor:pointer;
   transition:.2s;display:flex;align-items:center;justify-content:center;
   box-shadow:0 4px 12px rgba(0,0,0,.5);
 }
 .coin::after{content:'';width:32%;height:32%;background:#0a0e0d;border-radius:2px}
-.coin.picked{transform:scale(.86);opacity:.32;pointer-events:none}
+.coin:active{transform:scale(.9) translateY(1px);transition:transform .07s}
+.coin.picked{pointer-events:none;animation:coin-take .38s ease-out forwards}
+@keyframes coin-take{0%{transform:scale(1)}32%{transform:scale(1.08)}100%{transform:scale(.6);opacity:0}}
 .coin:hover{transform:translateY(-3px)}
 
 /* ══ 4. 封缄 ══
@@ -342,8 +344,8 @@ body:has(.g-borrow) .scene-bg::after{
 /* 长按中：甲片微微一沉，给出「按住了」的即时反馈 */
 .shell-fig.pressing{transform:scale(.985);filter:drop-shadow(0 18px 34px rgba(0,0,0,.7)) brightness(1.05)}
 /* 长按进度：加粗到 5px，暗底上更看得清 */
-.shell-prog{width:min(56%,420px);height:5px;border-radius:3px;background:rgba(230,223,207,.16);overflow:hidden;
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.shell-prog{width:min(56%,420px);height:6px;border-radius:3px;background:rgba(230,223,207,.16);overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5),0 0 12px rgba(201,138,75,.3)}
 .shell-prog i{display:block;height:100%;width:0;border-radius:3px;
   background:linear-gradient(90deg,#c98a4b,#e8d2a3);box-shadow:0 0 10px rgba(232,210,163,.4);
   transition:width .05s linear}
@@ -420,7 +422,7 @@ body:has(.g-borrow) .scene-bg::after{
 .kcard{
   background:var(--paper);border-radius:var(--radius-ui);
   padding:clamp(12px,1.8vw,18px);
-  box-shadow:0 12px 34px rgba(0,0,0,.4);animation:rise .6s both;
+  box-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6);animation:rise .6s both;
   display:grid;gap:clamp(10px,1.4vw,16px);
   grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
   grid-template-areas:"head head" "shots body" "cap body" "swipe body";
@@ -492,7 +494,7 @@ body:has(.g-borrow) .scene-bg::after{
 }
 @media (max-height:470px){
   .mini{gap:8px}
-  .mini-hint{font-size:11px;min-height:0;line-height:1.7}
+  .mini-hint{font-size:12px;min-height:0;line-height:1.7}
   .mini-note{display:none}
   .hot-zone.center .zone-label{top:-26px;font-size:9px}
   .g-ink .mini-hint{padding:3px 12px;font-size:10px}
@@ -507,10 +509,16 @@ body:has(.g-borrow) .scene-bg::after{
   .seal-tablet{width:min(150px,34vh)}
   .seal-face{font-size:15px}
   .shell{width:min(180px,29vh)}
-  .shell-prog{height:5px}
+  .shell-prog{height:6px}
   .shell-read{min-height:0}
   .shell-say{min-height:0;font-size:12.5px}
   .wipe-tablet{width:min(210px,40vh)}
   .bv-wrap{min-height:44px}
   .bv-lines .dlg.other{margin-left:12px}
+}
+
+/* 减少动态效果偏好：关掉装饰性动效，功能反馈保留 */
+@media (prefers-reduced-motion:reduce){
+  .bell-ripple{animation:none}
+  .coin.picked{animation:none;transform:scale(.86);opacity:.32}
 }
