@@ -1,0 +1,516 @@
+/* ── 拾遗 · 六个小游戏（横屏 16:9 适配） ── */
+
+.mini{
+  position:relative;width:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:clamp(12px,2.2vh,22px);
+  animation:rise .7s cubic-bezier(.2,.7,.3,1) both;
+}
+.mini-hint{
+  font-family:var(--sans);font-size:clamp(12px,1.5vh,15px);letter-spacing:.14em;
+  color:rgba(232,210,163,.82);text-align:center;line-height:1.9;min-height:2.2em;
+}
+.mini-hint b{color:var(--gold-lit);font-weight:400}
+.mini-note{
+  margin-top:8px;font-family:var(--sans);font-size:11px;line-height:1.8;
+  letter-spacing:.02em;color:rgba(185,179,164,.55);text-align:center;
+}
+.mini-done{
+  font-family:var(--song);font-size:14px;letter-spacing:.2em;color:var(--gold);
+  animation:rise .6s both;
+}
+
+/* 小游戏道具统一托一层暖光，和暗场分开 */
+.g-bell .bell-obj,.g-seal .seal-tablet,
+.g-wipe .wipe-tablet{position:relative;filter:drop-shadow(0 0 52px rgba(197,166,109,.16))}
+
+/* ══ 1. 听钟双音 ══
+   实物局部照当道具：钟体合瓦形，中间窄长那条是正鼓部，
+   右侧靠下的区块是侧鼓部。两处音高差三度。 */
+.g-bell{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,20px)}
+.bell-obj{
+  position:relative;width:clamp(150px,32vh,330px);aspect-ratio:.586;
+  cursor:pointer;touch-action:manipulation;
+}
+.bell-photo{
+  width:100%;height:100%;object-fit:cover;display:block;
+  -webkit-user-drag:none;user-select:none;pointer-events:none;
+  transition:transform .18s,filter .18s;
+}
+/* 做成一块「展柜玻璃」：金线细边 + 内圈压暗，别让照片边缘硬切 */
+.bell-obj{
+  border-radius:6px;overflow:hidden;
+  box-shadow:0 26px 56px rgba(0,0,0,.72),0 0 0 1px rgba(197,166,109,.28),
+    inset 0 0 44px rgba(8,11,10,.5);
+}
+.bell-obj.hit .bell-photo{transform:scale(.99);filter:brightness(1.16)}
+.hot-zone{
+  position:absolute;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.3s;
+}
+/* 正鼓部：钟体正中那条（刻铭文的位置） */
+.hot-zone.center{left:44%;top:50%;transform:translate(-50%,-50%);width:36%;aspect-ratio:.92}
+/* 侧鼓部：右下方，和正鼓部明显分开 */
+.hot-zone.side{left:75%;top:67%;transform:translate(-50%,-50%);width:30%;aspect-ratio:1}
+.hot-zone::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  border:1px dashed rgba(232,210,163,.42);opacity:0;transition:opacity .3s;
+}
+.hot-zone:hover::before,.hot-zone.on::before{opacity:1}
+.hot-zone.on::before{border-style:solid;border-color:rgba(232,210,163,.72)}
+.zone-label{
+  position:absolute;left:50%;top:-19px;transform:translateX(-50%);
+  font-family:var(--sans);font-size:10px;letter-spacing:.14em;
+  color:rgba(232,210,163,.85);white-space:nowrap;
+  background:rgba(10,14,13,.66);padding:1px 6px;border-radius:3px;
+  backdrop-filter:blur(3px);
+}
+/* 正鼓部标签移到热区上方更远处，避开钟体竖排铭文 */
+.hot-zone.center .zone-label{top:-30px;background:rgba(10,14,13,.88);padding:2px 8px}
+.hot-zone.side .zone-label{top:auto;bottom:-19px}
+.bell-ripple{
+  position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;
+  border:1px solid rgba(232,210,163,.55);transform:translate(-50%,-50%);
+  animation:ripple 1.2s ease-out forwards;pointer-events:none;
+}
+@keyframes ripple{to{width:340px;height:340px;opacity:0}}
+
+/* ══ 2. 研墨 ══
+   不摆道具卡片，直接用 s02 营帐研墨图当画面：左上标题行、
+   砚台外一圈顺时针箭头、底部胶囊进度条。
+   两条进度赛跑——墨（金）往上追，手冷（青）往上逼；
+   手冷先满，墨没化开，得重来一遍。 */
+body:has(.g-ink) .scene-bg img{opacity:1}
+body:has(.g-ink) .scene-bg::after{
+  background:linear-gradient(180deg,rgba(10,14,13,.72) 0%,rgba(10,14,13,.2) 15%,transparent 38%,rgba(10,14,13,.22) 66%,rgba(10,14,13,.86) 92%,var(--bg) 100%);
+}
+.stage.mini:has(.g-ink){padding:0}
+.stage.mini:has(.g-ink)::before{display:none}
+
+.g-ink{
+  position:absolute;inset:0;width:auto;
+  display:flex;flex-direction:column;
+  padding:clamp(14px,3.6vh,46px) clamp(14px,4vw,76px) clamp(6px,2.2vh,26px);
+}
+.ink-head{display:flex;align-items:center;gap:clamp(8px,1.1vw,16px);width:100%}
+.ink-head h3{
+  margin:0;flex:none;font-family:var(--song);font-weight:400;
+  font-size:clamp(24px,5vh,52px);letter-spacing:.26em;color:var(--paper);
+  text-shadow:0 2px 20px rgba(0,0,0,.85);
+}
+.ink-sep{
+  flex:none;width:1px;height:clamp(16px,2.4vh,30px);
+  background:linear-gradient(180deg,transparent,rgba(232,210,163,.5),transparent);
+}
+.ink-head p{
+  margin:0;font-family:var(--sans);font-size:clamp(10.5px,1.4vh,15px);
+  letter-spacing:.1em;line-height:1.6;color:rgba(232,210,163,.72);
+  text-shadow:0 1px 12px rgba(0,0,0,.9);
+}
+
+/* 全屏热区：在哪按下去转圈都算，不用非戳中那一小块砚台 */
+.ink-touch{position:absolute;inset:0;touch-action:none;cursor:grab;z-index:1}
+.ink-touch:active{cursor:grabbing}
+
+/* 砚台那圈箭头与墨池：和背景图共用 1600×900 坐标系 */
+.ink-fx{position:fixed;inset:0;z-index:5;pointer-events:none;transition:opacity .4s}
+.ink-fx svg{width:100%;height:100%;display:block}
+.ink-arc{fill:none;stroke:rgba(246,234,208,.38);stroke-width:3.4;stroke-linecap:round}
+.ink-flow{
+  fill:none;stroke:rgba(255,247,229,.96);stroke-width:6;stroke-linecap:round;
+  stroke-dasharray:44 500;filter:drop-shadow(0 0 10px rgba(255,214,150,.8));
+  animation:ink-flow 3.4s linear infinite;
+}
+@keyframes ink-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-544}}
+.ink-tip{fill:rgba(255,247,229,.96);filter:drop-shadow(0 0 11px rgba(255,214,150,.65))}
+
+/* 进度：上细条手冷，下胶囊墨量（带滑头，照参考图那条） */
+.ink-gauge{
+  margin-top:auto;align-self:center;
+  width:min(100%,clamp(300px,72vh,780px));
+  display:flex;flex-direction:column;gap:clamp(5px,.9vh,10px);
+}
+.cold{display:flex;align-items:center;gap:9px}
+.cold span{flex:none;font-family:var(--sans);font-size:clamp(9px,.95vw,11px);letter-spacing:.18em;color:rgba(150,182,198,.82);transition:.3s}
+.cold .ctrack{flex:1;height:3px;border-radius:2px;background:rgba(150,182,198,.16);overflow:hidden}
+.cold .cfill{
+  display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,#4f6d7c,#9dc0d0);transition:width .16s linear;
+}
+.cold.warn span{color:#e2a08a}
+.cold.warn .cfill{background:linear-gradient(90deg,#8a5240,#dd8a6c);animation:cold-blink 1s steps(2) infinite}
+@keyframes cold-blink{50%{opacity:.5}}
+.ink-track{
+  position:relative;height:clamp(13px,1.8vh,20px);border-radius:999px;
+  background:rgba(232,210,163,.1);border:1px solid rgba(232,210,163,.26);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.5),0 0 30px rgba(197,166,109,.1);
+}
+.ifill{
+  position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;
+  background:linear-gradient(90deg,rgba(122,106,74,.85),#c5a66d 66%,#ecd7a9);
+  box-shadow:0 0 16px rgba(197,166,109,.45);transition:width .1s linear;
+}
+.knob{
+  position:absolute;top:50%;left:2%;width:clamp(15px,2.1vh,23px);aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 38% 32%,#f6ecd0,#c9ab74 62%,#8a7346);
+  box-shadow:0 0 0 3px rgba(197,166,109,.2),0 3px 14px rgba(0,0,0,.7);
+  transition:left .1s linear;
+}
+/* 提示垫深色底，与上方进度条拉开距离，别让字和砚台圆圈混在一起 */
+.g-ink .mini-hint{
+  margin-top:clamp(8px,1.6vh,16px);align-self:center;
+  background:rgba(10,14,13,.82);padding:5px 18px;border-radius:999px;
+  box-shadow:0 4px 18px rgba(0,0,0,.5);
+  backdrop-filter:blur(4px);
+  text-shadow:0 1px 9px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.85);
+}
+
+/* 手冻僵了：整屏压下来，只留一句和一颗「再来」 */
+.ink-fail{
+  position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:clamp(8px,1.5vh,16px);
+  background:radial-gradient(66% 66% at 50% 50%,rgba(9,14,17,.8),rgba(7,10,12,.93));
+  backdrop-filter:blur(3px);animation:rise .32s both;text-align:center;
+  padding:clamp(12px,3vh,28px);cursor:default;
+}
+.ink-fail b{
+  font-family:var(--song);font-weight:400;font-size:clamp(16px,2.4vh,24px);
+  letter-spacing:.22em;color:#dbb69c;
+}
+.ink-fail small{
+  font-family:var(--sans);font-size:clamp(10px,1.35vh,13px);
+  letter-spacing:.08em;line-height:1.9;color:rgba(185,179,164,.74);
+}
+.ink-fail button{
+  appearance:none;margin-top:4px;padding:9px 24px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(197,166,109,.6);background:rgba(197,166,109,.14);
+  color:var(--gold-lit);font-family:var(--sans);font-size:12.5px;letter-spacing:.2em;
+  transition:.22s;
+}
+.ink-fail button:hover{background:rgba(197,166,109,.3);border-color:var(--gold-lit)}
+
+/* ══ 3. 开口借钱 ══
+   改成正经对话：头像 + 名字 + 台词，一句一句点过去。
+   惊先吭哧半天，垣柏替他把话说破，最后才开始数钱。 */
+body:has(.g-borrow) .scene-bg img{opacity:.92}
+body:has(.g-borrow) .scene-bg::after{
+  background:linear-gradient(180deg,rgba(10,14,13,.72) 0%,rgba(10,14,13,.16) 16%,transparent 40%,rgba(10,14,13,.3) 66%,rgba(10,14,13,.88) 94%,var(--bg) 100%);
+}
+.stage.mini:has(.g-borrow){padding:0}
+.stage.mini:has(.g-borrow)::before{display:none}
+
+.g-borrow{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:clamp(10px,2vh,24px) clamp(14px,4.2vw,68px) clamp(10px,2.2vh,24px);
+}
+.bv-wrap{
+  width:min(100%,clamp(280px,88vh,1000px));
+  display:flex;flex-direction:column;gap:clamp(10px,1.8vh,20px);
+  min-height:clamp(64px,15vh,140px);
+  cursor:pointer;
+}
+.bv-lines:empty{display:none}
+.bv-lines .dlg{animation:rise .32s both}
+/* 垣柏接话时往右让一点，读起来是一递一接 */
+.bv-lines .dlg.other{margin-left:clamp(18px,4.6vw,64px)}
+.bv-lines .dlg.act .dlg-txt{color:rgba(226,217,199,.76);font-style:italic}
+
+/* 没有设定图的人（垣柏）：用一颗字印当头像，不硬套别人的脸 */
+.dlg-face.letter{
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(197,166,109,.34);border-radius:50%;
+  background:radial-gradient(circle at 40% 30%,rgba(197,166,109,.18),rgba(10,14,13,.55));
+  font-family:var(--song);font-size:clamp(15px,1.7vw,24px);
+  color:rgba(232,210,163,.82);letter-spacing:0;
+  -webkit-mask-image:none;mask-image:none;
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,.8));
+}
+
+.bv-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  width:min(100%,clamp(280px,88vh,1000px));
+  margin-top:clamp(6px,1.2vh,12px);
+}
+.bv-hint{
+  font-family:var(--sans);font-size:clamp(9.5px,.82vw,11.5px);letter-spacing:.16em;
+  color:rgba(226,217,199,.5);text-shadow:0 1px 12px rgba(0,0,0,.95);
+}
+.bv-hint b{font-weight:400;color:var(--gold-lit);letter-spacing:.1em}
+.bv-dots{display:flex;gap:7px;flex:none}
+.bv-dots i{width:5px;height:5px;border-radius:50%;background:rgba(230,223,207,.2);transition:.3s}
+.bv-dots i.on{background:var(--gold);box-shadow:0 0 8px rgba(197,166,109,.55)}
+.bv-dots i.off{background:transparent;box-shadow:none}
+
+.bv-coins{display:flex;gap:clamp(8px,1.5vw,15px);flex-wrap:wrap}
+.bv-coins:empty{display:none}
+.coin{
+  width:clamp(32px,4.6vh,56px);height:clamp(32px,4.6vh,56px);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#c3a56b,#7d6435);
+  border:2px solid rgba(0,0,0,.28);position:relative;cursor:pointer;
+  transition:.2s;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
+}
+.coin::after{content:'';width:32%;height:32%;background:#0a0e0d;border-radius:2px}
+.coin.picked{transform:scale(.86);opacity:.32;pointer-events:none}
+.coin:hover{transform:translateY(-3px)}
+
+/* ══ 4. 封缄 ══
+   按考证来：牍上覆一块薄木板做「检」，绳横竖各一道交叉成十字，
+   结落进检中央的方槽，湿泥填进去把绳结埋住，再拿印压。
+   这里把绳画成真正的十字，不是平行绕几圈。 */
+.g-seal{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,20px)}
+.seal-tablet{
+  position:relative;width:clamp(150px,32vh,340px);aspect-ratio:.62;
+  background:linear-gradient(168deg,#4a4133,#2c2820);
+  border-radius:5px;box-shadow:0 18px 40px rgba(0,0,0,.65),inset 0 0 30px rgba(0,0,0,.4);
+}
+/* 木牍的竖条纹，别让人以为是一块平板 */
+.seal-planks{
+  position:absolute;inset:0;border-radius:5px;opacity:.5;
+  background:repeating-linear-gradient(90deg,
+    rgba(0,0,0,.24) 0 1px,transparent 1px 12.5%);
+}
+/* 检：盖在牍上的薄木板 */
+.seal-cover{
+  position:absolute;left:12%;right:12%;top:17%;height:52%;
+  background:linear-gradient(166deg,rgba(120,104,78,.85),rgba(74,64,48,.85));
+  border:1px solid rgba(197,166,109,.24);border-radius:2px;
+  box-shadow:0 4px 12px rgba(0,0,0,.45);
+}
+.seal-cord{position:absolute;background:linear-gradient(180deg,#b8a180,#8a765a);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.seal-cord.h{left:2%;right:2%;top:43%;height:3px}
+.seal-cord.v{top:10%;bottom:10%;left:50%;width:3px;transform:translateX(-50%)}
+/* 检中央的方槽：绳结就该落在这里 */
+.seal-slot{
+  position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);
+  width:30%;aspect-ratio:1;background:#171310;border-radius:2px;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.9),0 0 0 1px rgba(197,166,109,.2);
+}
+.seal-clay{
+  position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);
+  width:max(30%,56px);aspect-ratio:1;border-radius:44%;
+  background:radial-gradient(circle at 38% 30%,#a08464,#5b4834);
+  box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 -4px 8px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s linear,box-shadow .3s;
+  touch-action:none;cursor:pointer;
+}
+.seal-clay.press{transform:translate(-50%,-50%) scale(1.14,.84)}
+/* 进度环画在泥上：conic 拉一圈金色，中间挖空 */
+.seal-ring{
+  position:absolute;inset:-16%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(var(--gold) calc(var(--p,0)*1%),rgba(255,255,255,.09) 0);
+  -webkit-mask:radial-gradient(circle,transparent 0 60%,#000 61%);
+  mask:radial-gradient(circle,transparent 0 60%,#000 61%);
+}
+.seal-face{
+  width:66%;aspect-ratio:1;border:1px solid rgba(40,30,20,.5);border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--song);font-size:clamp(15px,1.3vw,22px);color:rgba(255,240,212,.4);
+  letter-spacing:.04em;transition:.5s;background:rgba(255,240,214,.04);
+}
+.seal-face.on{
+  color:rgba(255,242,216,.96);border-color:rgba(255,240,212,.62);
+  background:rgba(255,240,214,.13);
+  text-shadow:0 1px 1px rgba(0,0,0,.8),0 0 12px rgba(255,232,190,.5);
+  box-shadow:inset 0 0 8px rgba(0,0,0,.5),0 0 18px rgba(197,166,109,.3);
+}
+/* 长按中：泥面轻微下陷 + 进度环提亮，反馈更明确 */
+.seal-clay.press .seal-ring{filter:drop-shadow(0 0 6px rgba(197,166,109,.55))}
+
+/* ══ 5. 灼龟看兆 ══ */
+.g-shell{display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.4vh,12px)}
+.shell-wrap{position:relative;display:flex;justify-content:center}
+.shell-fig{
+  position:relative;width:clamp(300px,58vh,600px);aspect-ratio:1200/675;
+  cursor:pointer;touch-action:none;user-select:none;
+  filter:drop-shadow(0 22px 44px rgba(0,0,0,.7));
+}
+.shell-img{width:100%;height:100%;display:block;object-fit:contain;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.shell-img.cracked{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+.shell-heat{
+  position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(circle at 62% 55%,rgba(255,140,60,.5),transparent 62%);
+  transition:opacity .1s;
+}
+/* 裂开：红光浮出，整块甲轻轻一颤 */
+.g-shell.is-cracked .shell-img.cracked{opacity:1;animation:crackGlow 2.6s ease-in-out infinite}
+.g-shell.is-cracked .shell-img.whole{filter:brightness(.8)}
+.shell-fig.burst{animation:shellShake .5s ease}
+@keyframes crackGlow{0%,100%{filter:drop-shadow(0 0 5px rgba(255,84,40,.2))}50%{filter:drop-shadow(0 0 26px rgba(255,96,46,.65))}}
+@keyframes shellShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-1px)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,0)}}
+/* 长按中：甲片微微一沉，给出「按住了」的即时反馈 */
+.shell-fig.pressing{transform:scale(.985);filter:drop-shadow(0 18px 34px rgba(0,0,0,.7)) brightness(1.05)}
+/* 长按进度：加粗到 5px，暗底上更看得清 */
+.shell-prog{width:min(56%,420px);height:5px;border-radius:3px;background:rgba(230,223,207,.16);overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+.shell-prog i{display:block;height:100%;width:0;border-radius:3px;
+  background:linear-gradient(90deg,#c98a4b,#e8d2a3);box-shadow:0 0 10px rgba(232,210,163,.4);
+  transition:width .05s linear}
+.shell-read{min-height:44px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.verdict{
+  font-family:var(--song);font-size:clamp(17px,1.2vw,21px);
+  letter-spacing:.3em;text-indent:.3em;color:var(--omen);opacity:0;transition:opacity .38s;
+}
+.verdict.in{opacity:1}
+.g-shell .shell-note{
+  background:none;border:0;border-radius:0;padding:0;box-shadow:none;max-width:none;
+  font-family:var(--sans);font-size:11.5px;letter-spacing:.02em;
+  color:rgba(185,179,164,.55);opacity:0;transition:opacity .42s .1s;
+}
+.g-shell .shell-note.in{opacity:1}
+.shell-say{
+  min-height:24px;max-width:min(420px,54vw);text-align:center;
+  font-family:var(--song);font-size:clamp(13px,1vw,15px);
+  letter-spacing:.06em;line-height:1.7;color:rgba(232,222,202,.9);
+  opacity:0;transform:translateY(5px);transition:opacity .5s,transform .5s;
+}
+.shell-say.in{opacity:1;transform:none}
+/* 母亲说话：名字压在话前头，跟正文分开 */
+.shell-say b::after{content:'：';margin-right:5px;opacity:.5}
+.shell-say b{
+  display:inline-block;margin-right:0;
+  font-family:var(--sans);font-weight:400;font-size:12px;letter-spacing:.16em;
+  color:rgba(238,216,170,.95);vertical-align:1px;
+}
+/* 第三卦：她什么都不说了，只剩一口气 */
+.shell-say.sigh b{color:rgba(150,182,198,.85)}
+.shell-say.sigh em{
+  font-style:normal;color:rgba(185,196,200,.72);
+  letter-spacing:.14em;
+}
+
+/* ══ 6. 翻动竹简 ══
+   一摞简，一片一片向右翻开，翻到背面露出那行小字。 */
+.g-slip{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,18px)}
+.slip-stack{
+  position:relative;width:clamp(120px,26vh,200px);aspect-ratio:.32;
+  perspective:1100px;touch-action:pan-y;cursor:pointer;
+}
+.slip{
+  position:absolute;inset:0;
+  background:linear-gradient(168deg,#4a4133,#2a261f);
+  border:1px solid rgba(197,166,109,.18);border-radius:3px;
+  box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 26px rgba(0,0,0,.35);
+  transform-origin:left center;
+  transition:transform .62s cubic-bezier(.2,.7,.3,1),opacity .62s;
+  display:flex;align-items:center;justify-content:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+/* 竹简竖纹 */
+.slip::before{
+  content:'';position:absolute;inset:0;border-radius:3px;opacity:.5;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 14%);
+}
+.slip.gone{transform:rotateY(76deg) translateX(36px);opacity:0;pointer-events:none}
+.slip-lines{
+  position:relative;height:100%;display:flex;flex-direction:row-reverse;
+  align-items:flex-start;justify-content:center;gap:15px;padding:16px 10px;
+}
+.slip-lines span{
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-family:var(--song);font-size:clamp(13px,1vw,16px);letter-spacing:.14em;
+  line-height:1.1;color:#e8dcc4;text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.slip.last .slip-lines span{color:#efe2c4}
+.slip.seen .slip-lines span{color:var(--gold-lit);text-shadow:0 0 12px rgba(232,210,163,.55)}
+.slip-progress{font-size:10px;letter-spacing:.2em;color:rgba(197,166,109,.5)}
+
+/* ══ 知识卡：横屏左图右文 ══ */
+.kcard{
+  background:var(--paper);border-radius:var(--radius-ui);
+  padding:clamp(12px,1.8vw,18px);
+  box-shadow:0 12px 34px rgba(0,0,0,.4);animation:rise .6s both;
+  display:grid;gap:clamp(10px,1.4vw,16px);
+  grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  grid-template-areas:"head head" "shots body" "cap body" "swipe body";
+  align-content:start;max-width:1180px;margin:0 auto;
+}
+.khead{
+  grid-area:head;display:flex;align-items:center;gap:9px;
+  padding:0 2px 2px;
+}
+.ktag{
+  font-family:var(--sans);font-size:9.5px;letter-spacing:.18em;color:#f6efdd;
+  background:#6b6450;padding:2px 7px;border-radius:3px;
+}
+.khead b{font-family:var(--song);font-weight:400;font-size:clamp(17px,1.2vw,20px);letter-spacing:.12em;color:#241f18}
+.kshots{
+  grid-area:shots;position:relative;width:100%;aspect-ratio:16/11;background:#171512;
+  border-radius:4px;overflow:hidden;touch-action:pan-y;cursor:zoom-in;
+}
+.ktrack{display:flex;height:100%;will-change:transform}
+.ktrack.anim{transition:transform .42s cubic-bezier(.22,.72,.2,1)}
+.kshot{flex:0 0 100%;height:100%;margin:0}
+.kshot img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  -webkit-user-drag:none;user-select:none;pointer-events:none;
+}
+.kdots{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:6px;z-index:2}
+.kdots i{width:5px;height:5px;border-radius:50%;background:rgba(230,223,207,.45);transition:.25s;cursor:pointer}
+.kdots i.on{width:15px;border-radius:3px;background:var(--paper)}
+.knum{
+  position:absolute;right:8px;top:8px;z-index:2;font-size:10px;letter-spacing:.14em;
+  color:#f0e6d2;background:rgba(30,27,22,.58);padding:3px 7px;border-radius:3px;
+  backdrop-filter:blur(4px);
+}
+.kcap{
+  grid-area:cap;margin-top:2px;min-height:16px;font-family:var(--sans);
+  font-size:11px;line-height:1.6;letter-spacing:.02em;color:#7a6f58;
+}
+.kswipe{grid-area:swipe;margin-top:1px;font-size:9.5px;letter-spacing:.14em;color:#a2957a}
+.kbody{
+  grid-area:body;padding-left:clamp(10px,1.2vw,16px);
+  border-left:1px solid rgba(43,40,32,.16);
+  display:flex;align-items:center;
+}
+.kbody p{
+  font-family:var(--song);font-size:clamp(15px,1.05vw,19px);line-height:2;
+  letter-spacing:.02em;color:#3a352a;
+}
+
+/* 点图放大 */
+.kview{position:fixed;inset:0;z-index:300;background:rgba(5,4,3,.97);
+  display:flex;align-items:center;justify-content:center;overflow:auto;animation:rise .22s both}
+.kview-in{width:100%;display:flex;align-items:center;justify-content:center;min-height:100%;cursor:zoom-in}
+.kview img{max-width:100%;max-height:100vh;object-fit:contain;display:block;transition:width .2s}
+.kview.zoom .kview-in{align-items:flex-start;cursor:zoom-out;min-height:0;width:max-content;min-width:100%}
+.kview.zoom img{width:auto;max-width:none;max-height:none}
+.ktip{position:absolute;left:0;right:0;top:44px;text-align:center;pointer-events:none;
+  font-size:10px;letter-spacing:.16em;color:rgba(230,223,207,.4)}
+.kview figcaption{
+  position:absolute;left:0;right:0;bottom:0;padding:16px 18px 20px;
+  font-family:var(--sans);font-size:11.5px;line-height:1.7;letter-spacing:.03em;
+  color:rgba(232,223,203,.82);background:linear-gradient(transparent,rgba(0,0,0,.92));
+}
+.kview .x{position:absolute;top:14px;right:16px;font-size:18px;color:rgba(232,223,203,.6);letter-spacing:0}
+
+/* 知识卡在窄屏（竖着看）回单栏 */
+@media (max-width:760px) and (orientation:portrait){
+  .kcard{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "shots" "cap" "swipe" "body"}
+  .kbody{padding-left:0;border-left:none;border-top:1px solid rgba(43,40,32,.16);padding-top:11px;margin-top:4px}
+}
+@media (max-height:470px){
+  .mini{gap:8px}
+  .mini-hint{font-size:11px;min-height:0;line-height:1.7}
+  .mini-note{display:none}
+  .hot-zone.center .zone-label{top:-26px;font-size:9px}
+  .g-ink .mini-hint{padding:3px 12px;font-size:10px}
+  .bell-obj{width:min(180px,38vh)}
+  .ink-head h3{font-size:18px}
+  .ink-gauge{width:min(100%,520px);gap:3px}
+  .g-ink{padding:4px 14px 2px}
+  .g-ink .mini-hint{font-size:10px;min-height:0;line-height:1.5;letter-spacing:.1em}
+  .ink-head p{font-size:9.5px;letter-spacing:.04em}
+  .ink-fail b{font-size:15px}
+  .ink-fail small{display:none}
+  .seal-tablet{width:min(150px,34vh)}
+  .seal-face{font-size:15px}
+  .shell{width:min(180px,29vh)}
+  .shell-prog{height:5px}
+  .shell-read{min-height:0}
+  .shell-say{min-height:0;font-size:12.5px}
+  .wipe-tablet{width:min(210px,40vh)}
+  .bv-wrap{min-height:44px}
+  .bv-lines .dlg.other{margin-left:12px}
+}
